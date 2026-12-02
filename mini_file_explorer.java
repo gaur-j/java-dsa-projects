@@ -5,20 +5,18 @@ import java.util.*;
 class FolderNode {
     String name;
     boolean isFile;
+    FolderNode parent;
     ArrayList<FolderNode> children = new ArrayList<>();
-    ArrayList<FolderNode> parents = new ArrayList<>();
 
     FolderNode(String name, boolean isFile) {
         this.name = name;
         this.isFile = isFile;
+        this.parent = null;
     }
 
     void addChild(FolderNode child) {
         children.add(child);
-    }
-
-    void addParent(FolderNode parent) {
-        parents.add(parent);
+        child.parent = this;
     }
 }
 
@@ -89,68 +87,45 @@ public class mini_file_explorer {
         }
 
         Queue<FolderNode> queue = new LinkedList<>();
-
         queue.add(root);
 
         while (!queue.isEmpty()) {
-            int size = queue.size();
+            FolderNode current = queue.poll();
 
-            for (int i = 0; i < size; i++) {
-
-                FolderNode current = queue.poll();
-
-                if (current.name.equals(name)) {
-                    return current;
-                } else {
-                    for (FolderNode child : current.children) {
-                        queue.add(child);
-                    }
+            if (current.name.equals(name)) {
+                return current;
+            } else {
+                for (FolderNode child : current.children) {
+                    queue.add(child);
                 }
             }
         }
         return null;
     }
 
-    static void parentTree(FolderNode node) {
+    static String pathof(FolderNode node) {
         if (node == null) {
-            return;
+            return "";
         }
 
-        String path = node.name;
-        FolderNode curr = node;
-
-        while (!curr.parents.isEmpty()) {
-            FolderNode next = curr.parents.get(0);
-            path = next.name + "/" + path;
-            curr = next;
-        }
-
-        System.out.println(path);
-
+        return pathof(node.parent) + "/" + node.name;
     }
 
     public static void main(String[] args) {
         // file explorer nodes
         FolderNode root = new FolderNode("root", false);
-        FolderNode moives = new FolderNode("movies", false);
+        FolderNode movies = new FolderNode("movies", false);
         FolderNode docs = new FolderNode("docs", false);
         FolderNode pics = new FolderNode("pics", false);
         FolderNode music = new FolderNode("music", false);
         FolderNode download = new FolderNode("download", false);
 
         // add folder into root
-        root.addChild(moives);
+        root.addChild(movies);
         root.addChild(docs);
         root.addChild(pics);
         root.addChild(music);
         root.addChild(download);
-
-        // add folder parent
-        moives.addParent(root);
-        docs.addParent(root);
-        pics.addParent(root);
-        download.addParent(root);
-        music.addParent(root);
 
         // sub-folder of file explorer
         FolderNode lastFilm = new FolderNode("lastFilm", false);
@@ -164,35 +139,22 @@ public class mini_file_explorer {
         FolderNode games = new FolderNode("games", false);
 
         // add folder into nodes child list
-        moives.addChild(lastFilm);
-        moives.addChild(favFilm);
-
-        lastFilm.addParent(moives);
-        favFilm.addParent(moives);
+        movies.addChild(lastFilm);
+        movies.addChild(favFilm);
 
         docs.addChild(wordFiles);
         docs.addChild(PDFFiles);
 
-        wordFiles.addParent(docs);
-        PDFFiles.addParent(docs);
-
         pics.addChild(favPics);
-        favPics.addParent(pics);
 
         music.addChild(lastPlay);
         music.addChild(favPlay);
 
-        lastPlay.addParent(music);
-        favPlay.addParent(music);
-
         download.addChild(Package);
         download.addChild(games);
 
-        Package.addParent(download);
-        games.addParent(download);
-
         // files of file explorer
-        FolderNode lastmovie = new FolderNode("lastmoive.mp4", true);
+        FolderNode lastmovie = new FolderNode("lastmovie.mp4", true);
         FolderNode favmovie = new FolderNode("favmovie.mp4", true);
         FolderNode res = new FolderNode("resume.docs", true);
         FolderNode cvPdf = new FolderNode("cv.pdf", true);
@@ -207,35 +169,21 @@ public class mini_file_explorer {
         lastFilm.addChild(lastmovie);
         favFilm.addChild(favmovie);
 
-        lastmovie.addParent(lastFilm);
-        favmovie.addParent(favFilm);
-
         wordFiles.addChild(res);
         PDFFiles.addChild(cvPdf);
 
-        res.addParent(wordFiles);
-        cvPdf.addParent(PDFFiles);
-
         favPics.addChild(img);
-        img.addParent(favPics);
 
         lastPlay.addChild(play);
-        play.addParent(lastPlay);
 
         Package.addChild(python);
         Package.addChild(nodejs);
 
-        python.addParent(Package);
-        nodejs.addParent(Package);
-
         games.addChild(GOW);
         games.addChild(GTA6);
 
-        GOW.addParent(games);
-        GTA6.addParent(games);
-
         Explorer exp = new Explorer(root);
-        exp.open(moives);
+        exp.open(movies);
         exp.open(docs);
         exp.open(pics);
         exp.open(cvPdf);
@@ -244,7 +192,7 @@ public class mini_file_explorer {
         exp.goForward();
 
         FolderNode searchNode = findByName(root, "gta6.exe");
-        parentTree(searchNode);
+        System.out.println(pathof(searchNode));
 
     }
 }
